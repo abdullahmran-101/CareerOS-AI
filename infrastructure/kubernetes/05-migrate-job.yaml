@@ -1,0 +1,22 @@
+# Runs `manage.py migrate` to completion, once, before you roll out the web
+# Deployment (see kubernetes/README.md for the apply order). Kept as a
+# separate Job rather than a container command on the Deployment so that N
+# web replicas don't all race to run migrations concurrently on rollout.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: careeros-migrate
+  namespace: careeros
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: careeros:latest
+          imagePullPolicy: IfNotPresent
+          command: ["python", "manage.py", "migrate", "--noinput"]
+          envFrom:
+            - configMapRef: { name: careeros-config }
+            - secretRef: { name: careeros-secret }

@@ -1,0 +1,17 @@
+# Non-secret configuration. Secrets (passwords, keys) live in 01-secret.yaml
+# instead, so this file is safe to commit to git.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: careeros-config
+  namespace: careeros
+data:
+  DJANGO_DEBUG: "0"
+  DJANGO_ALLOWED_HOSTS: "*"
+  POSTGRES_DB: "careeros"
+  POSTGRES_USER: "careeros"
+  POSTGRES_HOST: "postgres"
+  POSTGRES_PORT: "5432"
+  REDIS_URL: "redis://redis:6379/0"
+  LLM_MODEL: "claude-sonnet-4-6"
+  MAX_UPLOAD_SIZE_MB: "20"

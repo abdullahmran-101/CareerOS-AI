@@ -1,0 +1,15 @@
+# Shared storage for uploaded CVs/documents. The web pod writes the file and
+# the Celery worker pod reads it, so both must mount the same volume.
+# ReadWriteOnce works on Docker Desktop / single-node clusters (all pods share
+# one node). On a multi-node cluster use a ReadWriteMany storage class or,
+# better, object storage (S3/GCS) via django-storages instead of local disk.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: media
+  namespace: careeros
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi

@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: careeros
+spec:
+  replicas: 2 # stateless — safe to run >1 from the start, unlike postgres
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: careeros:latest
+          imagePullPolicy: IfNotPresent
+          command:
+            [
+              "gunicorn",
+              "config.wsgi:application",
+              "--bind",
+              "0.0.0.0:8000",
+              "--workers",
+              "3",
+            ]
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef: { name: careeros-config }
+            - secretRef: { name: careeros-secret }
+          readinessProbe:
+            httpGet: { path: /admin/login/, port: 8000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /admin/login/, port: 8000 }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests: { cpu: "100m", memory: "256Mi" }
+            limits: { cpu: "500m", memory: "512Mi" }
+          volumeMounts:
+            - name: media
+              mountPath: /app/media
+      volumes:
+        - name: media
+          persistentVolumeClaim:
+            claimName: media
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: careeros
+spec:
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 8000
+  type: LoadBalancer # Docker Desktop maps this to localhost automatically

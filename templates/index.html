@@ -1,0 +1,894 @@
+{% verbatim %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>CareerOS AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* ============ DESIGN TOKENS ============ */
+:root{
+  --ivory:#F5F1E9; --paper:#FCFAF6; --ink:#242521; --stone:#DCD5C9;
+  --terra:#B76548; --terra-deep:#8F4A32; --olive:#85866B; --warm:#817D74; --muted:#6B675F; --espresso:#292923;
+  --ok:#5E7A4F; --warn:#A8741F; --bad:#A8402F;
+  --serif:"Instrument Serif","Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:72px; --s9:112px;
+  --r:3px; --hair:1px solid var(--stone);
+  --shadow:0 1px 2px rgba(36,37,33,.05);
+  --ease:cubic-bezier(.2,.7,.2,1); --dur:.35s;
+  --nav-w:224px; --maxw:1080px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ivory);color:var(--ink);font:400 15px/1.62 var(--sans);-webkit-font-smoothing:antialiased}
+::selection{background:rgba(183,101,72,.25)}
+h1,h2,h3,h4,p,ol,ul{margin:0;padding:0}
+ol,ul{list-style:none}
+a{color:inherit}
+em{font-style:italic}
+.serif,h1,h2{font-family:var(--serif);font-weight:400}
+.serif em,h1 em,h2 em{font-family:var(--serif);font-style:italic;color:var(--terra-deep)}
+.mono{font-family:var(--mono)}
+.label{font:500 11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--ivory);padding:8px 14px;z-index:99;border-radius:var(--r)}
+.skip:focus{left:8px}
+:focus-visible{outline:2px solid var(--terra);outline-offset:3px;border-radius:2px}
+
+/* ============ CONTROLS ============ */
+.btn{font:500 14px/1 var(--sans);letter-spacing:.01em;background:var(--ink);color:var(--ivory);border:1px solid var(--ink);border-radius:var(--r);padding:13px 22px;cursor:pointer;display:inline-flex;align-items:center;gap:10px;transition:background var(--dur) var(--ease),border-color var(--dur) var(--ease),color var(--dur) var(--ease)}
+.btn:hover{background:var(--terra-deep);border-color:var(--terra-deep)}
+.btn.accent{background:var(--terra);border-color:var(--terra)}
+.btn.accent:hover{background:var(--terra-deep);border-color:var(--terra-deep)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--ivory)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:10px 16px;font-size:13px}
+.link{background:none;border:0;padding:0;font:500 13px/1.4 var(--sans);color:var(--terra-deep);cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.link:hover{color:var(--ink)}
+.link:disabled{opacity:.5;cursor:not-allowed}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.field{display:block;margin-bottom:var(--s5)}
+.field>span{display:block;margin-bottom:var(--s2)}
+.input,select.input,textarea.input{width:100%;font:400 15px/1.5 var(--sans);color:var(--ink);background:rgba(220,213,201,.28);border:1px solid var(--stone);border-radius:var(--r);padding:12px 14px;transition:border-color .2s,background .2s}
+.input:hover{border-color:var(--warm)}
+.input:focus{outline:none;border-color:var(--ink);background:var(--paper);box-shadow:0 0 0 3px rgba(183,101,72,.22)}
+.input[aria-invalid="true"]{border-color:var(--bad)}
+textarea.input{min-height:190px;resize:vertical;line-height:1.65}
+select.input{appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23242521' stroke-width='1.5'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.pw{position:relative}
+.pw .input{padding-right:48px}
+.pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted);width:40px;height:40px;cursor:pointer;display:grid;place-items:center}
+.pw button:hover{color:var(--ink)}
+.msg{min-height:20px;font-size:13px;color:var(--bad);margin-top:var(--s2)}
+.msg.ok{color:var(--ok)}
+.fielderr{display:block;font-size:12px;color:var(--bad);margin-top:6px;min-height:0}
+
+/* ============ AUTH ============ */
+.auth{min-height:100vh;display:grid;grid-template-columns:minmax(0,7fr) minmax(360px,5fr)}
+.auth-story{padding:var(--s7) clamp(32px,6vw,96px) var(--s6);display:flex;flex-direction:column;justify-content:space-between;gap:var(--s7)}
+.brand{display:flex;align-items:center;gap:10px;font:400 24px/1 var(--serif);letter-spacing:.01em}
+.brand i{font-style:italic;color:var(--terra-deep)}
+.mark{width:22px;height:22px;flex:none}
+.eyebrow{font:500 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--s5);display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:32px;height:1px;background:var(--terra)}
+.display{font-size:clamp(40px,4.9vw,70px);line-height:1.02;letter-spacing:-.012em;max-width:13em}
+.lede{max-width:34em;margin-top:var(--s5);color:var(--muted);font-size:16px}
+.points{margin-top:var(--s6);max-width:36em;border-top:var(--hair)}
+.points li{display:grid;grid-template-columns:36px 1fr;padding:12px 0;border-bottom:var(--hair);font-size:14px}
+.points li span:first-child{font:400 11px/1.9 var(--mono);color:var(--terra-deep)}
+.flow{margin:var(--s6) 0 0;max-width:640px}
+.flow svg{width:100%;height:auto;display:block;overflow:visible}
+.flow figcaption{font:400 11px/1.5 var(--mono);color:var(--muted);margin-top:var(--s3);letter-spacing:.02em}
+.flow .col{font:500 8.5px var(--mono);letter-spacing:.14em;fill:var(--muted);text-transform:uppercase}
+.flow .nd{font:400 10.5px var(--mono);fill:var(--ink)}
+.flow .nd.dim{fill:var(--muted)}
+.flow .ln{fill:none;stroke:var(--stone);stroke-width:1.1}
+.flow .ln.v{stroke:var(--terra);stroke-width:1.4}
+.flow .ln.c{stroke-dasharray:3 4;stroke:var(--warm)}
+.foot{font:400 11px/1.6 var(--mono);color:var(--muted);display:flex;justify-content:space-between;gap:var(--s4);flex-wrap:wrap;letter-spacing:.02em}
+.auth-panel{background:var(--paper);border-left:var(--hair);padding:var(--s7) clamp(28px,5vw,80px);display:flex;flex-direction:column;justify-content:center}
+.auth-panel h2{font-size:38px;line-height:1.1;margin-bottom:var(--s3)}
+.auth-panel .sub{color:var(--muted);margin-bottom:var(--s6);max-width:26em}
+.switch{margin-top:var(--s5);font-size:14px;color:var(--muted)}
+.rise{opacity:0;transform:translateY(10px);animation:rise .8s var(--ease) forwards}
+.rise.d1{animation-delay:.08s}.rise.d2{animation-delay:.18s}.rise.d3{animation-delay:.3s}.rise.d4{animation-delay:.42s}
+@keyframes rise{to{opacity:1;transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.flow .ln.v{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.5s var(--ease) .6s forwards}
+
+/* ============ APP SHELL ============ */
+.shell{display:grid;grid-template-columns:var(--nav-w) minmax(0,1fr);min-height:100vh}
+.nav{position:sticky;top:0;height:100vh;padding:var(--s6) var(--s5);display:flex;flex-direction:column;border-right:var(--hair)}
+.nav .brand{margin-bottom:var(--s7)}
+.nav ul{border-top:var(--hair)}
+.nav li a{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:var(--hair);text-decoration:none;font-size:14px;color:var(--muted);position:relative;transition:color .25s,padding .35s var(--ease)}
+.nav li a .n{font:400 10.5px var(--mono);color:var(--warm);width:20px}
+.nav li a:hover{color:var(--ink);padding-left:4px}
+.nav li a[aria-current="true"]{color:var(--ink);font-weight:500}
+.nav li a[aria-current="true"]::before{content:"";position:absolute;left:-24px;top:0;bottom:-1px;width:2px;background:var(--terra)}
+.nav .who{margin-top:auto;padding-top:var(--s5);font-size:13px}
+.nav .who b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.topbar{display:none}
+main{min-width:0;padding:var(--s7) clamp(24px,5vw,72px) var(--s9);max-width:calc(var(--maxw) + 144px)}
+
+/* intro */
+.intro{padding-bottom:var(--s7)}
+.intro h1{font-size:clamp(40px,4.6vw,64px);line-height:1.03;letter-spacing:-.012em;max-width:12em}
+.intro p.lede{margin-top:var(--s4)}
+.cta{display:flex;align-items:center;gap:var(--s5);margin-top:var(--s6);flex-wrap:wrap}
+
+/* overview indicators */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink);border-bottom:var(--hair)}
+.metric{padding:var(--s4) var(--s5) var(--s5) 0;border-right:var(--hair);padding-left:var(--s5);min-width:0}
+.metric:first-child{padding-left:0}
+.metric:last-child{border-right:0}
+.metric .v{font:400 38px/1.1 var(--serif);margin:var(--s3) 0 var(--s1);letter-spacing:-.01em}
+.metric .v small{font:400 14px var(--sans);color:var(--muted);letter-spacing:0}
+.metric .v.empty{color:var(--warm)}
+.metric .s{font-size:13px;color:var(--muted);line-height:1.45}
+
+/* progression */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);margin-top:var(--s7);position:relative}
+.steps::before{content:"";position:absolute;left:0;right:0;top:6px;height:1px;background:var(--stone)}
+.step{position:relative;padding-top:var(--s5);text-decoration:none;display:block;padding-right:var(--s4)}
+.step::before{content:"";position:absolute;top:0;left:0;width:13px;height:13px;border-radius:50%;background:var(--ivory);border:1px solid var(--warm)}
+.step.done::before{background:var(--terra);border-color:var(--terra)}
+.step.current::before{border-color:var(--ink);box-shadow:0 0 0 4px rgba(36,37,33,.1)}
+.step .t{font:400 20px/1.2 var(--serif);margin-top:2px}
+.step .st{font:400 11px var(--mono);letter-spacing:.06em;color:var(--muted);margin-top:4px;text-transform:uppercase}
+.step.done .st{color:var(--terra-deep)}
+.step:hover .t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+
+/* stages */
+.stage{display:grid;grid-template-columns:minmax(160px,230px) minmax(0,1fr);gap:var(--s7);padding:var(--s8) 0;border-top:1px solid var(--ink);margin-top:var(--s8);scroll-margin-top:0}
+.stage-head{position:sticky;top:var(--s6);align-self:start}
+.stage-head .num{display:block;margin-bottom:var(--s3)}
+.stage-head h2{font-size:36px;line-height:1.08}
+.stage-head p{margin-top:var(--s3);color:var(--muted);font-size:14px;max-width:22em}
+.subhead{display:flex;justify-content:space-between;align-items:baseline;margin:var(--s7) 0 var(--s3);padding-bottom:var(--s3);border-bottom:var(--hair)}
+.row{display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+.row.mt{margin-top:var(--s4)}
+.empty-note{padding:var(--s5) 0;color:var(--muted);font-size:14px;border-bottom:var(--hair)}
+
+/* dropzone */
+.drop{border:1px dashed var(--warm);border-radius:var(--r);padding:var(--s7) var(--s5);text-align:center;background:rgba(252,250,246,.5);cursor:pointer;transition:background var(--dur) var(--ease),border-color var(--dur) var(--ease)}
+.drop:hover,.drop.over{background:var(--paper);border-color:var(--terra)}
+.drop .ico{width:26px;height:26px;color:var(--terra-deep);margin-bottom:var(--s3)}
+.drop .big{font:400 24px/1.2 var(--serif)}
+.drop .big em{color:var(--terra-deep)}
+.drop .hint{font:400 11.5px var(--mono);color:var(--muted);margin-top:var(--s2);letter-spacing:.02em}
+.picked{font:400 13px var(--mono);color:var(--ink)}
+
+/* data rows */
+.rows>li,.rows>div.r{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.4fr);gap:var(--s4);align-items:baseline;padding:14px 0;border-bottom:var(--hair)}
+.rows .name{font:400 21px/1.2 var(--serif)}
+.rows .meta{font:400 12px/1.5 var(--mono);color:var(--muted)}
+.rows .txt{font-size:13px;color:var(--muted);line-height:1.5;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px;vertical-align:1px;background:var(--warm)}
+.dot.ok{background:var(--terra)} .dot.ring{background:transparent;border:1.5px solid var(--olive)} .dot.bad{background:transparent;border:1.5px solid var(--bad)}
+.dot.live{background:var(--ink);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.langbar{display:flex;height:3px;margin:8px 0 6px;background:var(--stone);gap:1px}
+.langbar i{display:block;height:100%;background:var(--ink)}
+.langbar i:nth-child(2){background:var(--terra)}.langbar i:nth-child(3){background:var(--olive)}.langbar i:nth-child(n+4){background:var(--warm)}
+.sig{display:flex;gap:var(--s4);flex-wrap:wrap;font:400 11.5px var(--mono);color:var(--muted);margin-top:6px}
+.sig .on{color:var(--ink)} .sig .on::before{content:"✓ ";color:var(--terra-deep)} .sig .off::before{content:"– "}
+.repo{padding:var(--s4) 0;border-bottom:var(--hair)}
+.repo .top{display:flex;justify-content:space-between;gap:var(--s4);flex-wrap:wrap;align-items:baseline}
+.repo .nm{font:400 22px/1.2 var(--serif)}
+.deps{font:400 12px/1.7 var(--mono);color:var(--muted);margin-top:6px}
+
+/* roles */
+.counter{font:400 12px var(--mono);color:var(--muted)}
+.job{padding:var(--s5) 0;border-bottom:var(--hair)}
+.job .top{display:flex;justify-content:space-between;gap:var(--s4);align-items:baseline;flex-wrap:wrap}
+.job .ttl{font:400 26px/1.15 var(--serif)}
+.req{display:grid;grid-template-columns:96px 1fr;gap:var(--s4);padding:8px 0;font-size:14px}
+.req .k{font:500 10.5px/2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.req .k.ess{color:var(--terra-deep)}
+.req .vals{font:400 19px/1.5 var(--serif)}
+.req .vals span+span::before{content:"·";margin:0 .55em;color:var(--warm)}
+
+/* report */
+.report-top{display:grid;grid-template-columns:auto 1fr;gap:var(--s7);align-items:end;margin-bottom:var(--s5)}
+.score-num{font:400 clamp(88px,11vw,148px)/.85 var(--serif);letter-spacing:-.03em}
+.score-num sup{font-size:.28em;vertical-align:top;margin-left:4px;color:var(--muted);font-family:var(--sans)}
+.tally{display:flex;gap:var(--s5);flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:var(--s3)}
+.tally b{font:400 24px var(--serif);color:var(--ink);margin-right:6px}
+.scale{position:relative;height:2px;background:var(--stone);margin:var(--s6) 0 var(--s7)}
+.scale .fill{position:absolute;left:0;top:0;height:2px;background:var(--ink);transition:width 1.2s var(--ease)}
+.scale .pt{position:absolute;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--terra);transform:translateX(-5px)}
+.scale .tick{position:absolute;top:-8px;width:1px;height:18px;background:var(--ink)}
+.scale .tick span{position:absolute;top:22px;left:-26px;font:400 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.scale .zero,.scale .hund{position:absolute;top:12px;font:400 10px var(--mono);color:var(--warm)}
+.scale .zero{left:0}.scale .hund{right:0}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:var(--s7);margin:var(--s7) 0}
+.compare ul{margin-top:var(--s3);border-top:1px solid var(--ink)}
+.compare li{display:flex;justify-content:space-between;gap:var(--s3);padding:11px 0;border-bottom:var(--hair);align-items:baseline}
+.compare li b{font:400 20px var(--serif)}
+.compare li span{font:400 12px var(--mono);color:var(--muted);text-align:right}
+.graph{margin:var(--s5) 0 var(--s7);padding:var(--s5) 0;border-top:var(--hair);border-bottom:var(--hair)}
+.graph svg{width:100%;height:auto;display:block}
+.graph .ln{fill:none;stroke:var(--stone);stroke-width:1.1}
+.graph .ln.v{stroke:var(--terra);stroke-width:1.5}
+.graph .ln.c{stroke:var(--warm);stroke-dasharray:3 4}
+.graph text{font:400 11px var(--mono);fill:var(--ink)}
+.graph text.dim{fill:var(--muted)}
+.graph tspan.dim{fill:var(--muted)}
+.graph text.hd{font-size:9px;letter-spacing:.14em;fill:var(--muted);text-transform:uppercase}
+.legend{display:flex;gap:var(--s5);flex-wrap:wrap;font:400 11px var(--mono);color:var(--muted);margin-top:var(--s3)}
+.legend i{display:inline-block;width:20px;height:0;border-top:1.5px solid var(--terra);vertical-align:middle;margin-right:8px}
+.legend i.c{border-top:1.5px dashed var(--warm)}
+details.item{border-bottom:var(--hair)}
+details.item>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1.4fr) 90px minmax(0,1fr) 20px;gap:var(--s4);align-items:baseline;padding:15px 0}
+details.item>summary::-webkit-details-marker{display:none}
+details.item>summary .nm{font:400 22px/1.2 var(--serif)}
+details.item>summary .imp{font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+details.item>summary .imp.high{color:var(--terra-deep)}
+details.item>summary .stt{font-size:13px}
+details.item>summary .chev{width:12px;height:12px;stroke:var(--warm);fill:none;stroke-width:1.5;transition:transform .3s var(--ease);align-self:center}
+details.item[open]>summary .chev{transform:rotate(180deg)}
+details.item>summary:hover .nm{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.detail{padding:0 0 var(--s5);max-width:46em}
+.detail p{color:var(--muted);font-size:14px}
+.quote{border-left:2px solid var(--terra);padding:4px 0 4px var(--s4);margin:var(--s3) 0;font-size:13px;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.quote .src{display:block;font:400 11px var(--mono);color:var(--muted);margin-bottom:4px}
+.gapl li{display:grid;grid-template-columns:34px 1fr auto;gap:var(--s3);padding:14px 0;border-bottom:var(--hair);align-items:baseline}
+.gapl li .i{font:400 11px var(--mono);color:var(--terra-deep)}
+.gapl li b{font:400 21px var(--serif)} .gapl li p{font-size:13px;color:var(--muted)} .gapl li .pts{font:400 12px var(--mono);color:var(--ink)}
+.pull{font:italic 400 clamp(24px,2.6vw,32px)/1.25 var(--serif);margin:var(--s6) 0;padding-left:var(--s5);border-left:2px solid var(--terra);max-width:26em}
+.pull small{display:block;font:400 11px var(--mono);font-style:normal;color:var(--muted);letter-spacing:.06em;margin-top:var(--s3);text-transform:uppercase}
+.trace{background:var(--espresso);color:#E9E3D6;border-radius:var(--r);margin-top:var(--s5)}
+.trace summary{cursor:pointer;padding:14px var(--s4);font:400 12px var(--mono);letter-spacing:.06em;color:#CFC8B8;list-style:none}
+.trace summary::-webkit-details-marker{display:none}
+.trace ol{padding:0 var(--s4) var(--s4);font:400 12px/1.9 var(--mono)}
+.trace li span{color:var(--terra);display:inline-block;width:96px}
+.trace li em{color:#8F897B;font-style:normal;float:right}
+.spark{display:inline-block;vertical-align:middle}
+.ans{width:100%;min-height:110px}
+.score-row{display:grid;grid-template-columns:170px 1fr 34px;gap:var(--s3);align-items:center;font:400 12px var(--mono);color:var(--muted);padding:3px 0}
+.score-row .b{height:2px;background:var(--stone)} .score-row .b i{display:block;height:2px;background:var(--ink)}
+.score-row b{font-weight:500;color:var(--ink);text-align:right}
+.q{padding:var(--s5) 0;border-bottom:var(--hair)}
+.q .qt{font:400 22px/1.3 var(--serif);margin:var(--s2) 0 var(--s3)}
+.fb{font-size:13px;color:var(--muted);margin-top:var(--s3)}
+
+/* toasts */
+#toasts{position:fixed;left:var(--s5);bottom:var(--s5);display:flex;flex-direction:column;gap:var(--s2);z-index:60;max-width:min(380px,calc(100vw - 48px))}
+.toast{background:var(--ink);color:var(--ivory);padding:12px 16px;border-radius:var(--r);font-size:13px;box-shadow:var(--shadow);animation:rise .4s var(--ease) both}
+.toast.err{background:var(--bad)}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:1100px){
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .metric:nth-child(2){border-right:0}
+  .metric:nth-child(3){padding-left:0;border-top:var(--hair)}
+  .metric:nth-child(4){border-top:var(--hair)}
+  .stage{grid-template-columns:1fr;gap:var(--s5)}
+  .stage-head{position:static}
+}
+@media (max-width:900px){
+  .auth{grid-template-columns:1fr}
+  .auth-panel{order:-1;border-left:0;border-bottom:var(--hair);padding:var(--s6) var(--s5)}
+  .auth-story{padding:var(--s6) var(--s5)}
+  .flow,.points{display:none}
+  .display{font-size:40px}
+  .shell{grid-template-columns:1fr}
+  .nav{display:none}
+  .topbar{display:block;position:sticky;top:0;background:var(--ivory);border-bottom:var(--hair);z-index:20;padding:var(--s3) var(--s5) 0}
+  .topbar .bar{display:flex;justify-content:space-between;align-items:center;padding-bottom:var(--s2)}
+  .topbar nav{display:flex;gap:var(--s5);overflow-x:auto;padding:var(--s2) 0 var(--s3);scrollbar-width:none}
+  .topbar nav a{font-size:13px;color:var(--muted);text-decoration:none;white-space:nowrap;padding-bottom:4px;border-bottom:1.5px solid transparent}
+  .topbar nav a[aria-current="true"]{color:var(--ink);border-color:var(--terra)}
+  main{padding:var(--s6) var(--s5) var(--s8)}
+  .steps{grid-template-columns:1fr;gap:var(--s4);margin-top:var(--s6)}
+  .steps::before{left:6px;right:auto;top:0;bottom:0;width:1px;height:auto}
+  .step{padding:0 0 0 var(--s6)}
+  .step::before{top:4px}
+  .report-top{grid-template-columns:1fr;gap:var(--s3)}
+  .compare{grid-template-columns:1fr;gap:var(--s5)}
+  .rows>li,.rows>div.r{grid-template-columns:1fr;gap:4px}
+  details.item>summary{grid-template-columns:1fr 20px}
+  details.item>summary .imp,details.item>summary .stt{grid-column:1}
+  .graph{display:none}
+  .score-row{grid-template-columns:120px 1fr 30px}
+}
+@media (max-width:560px){
+  .metrics{grid-template-columns:1fr}
+  .metric,.metric:nth-child(n){padding-left:0;border-right:0;border-top:var(--hair)}
+  .metric:first-child{border-top:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .rise{opacity:1;transform:none}
+  .flow .ln.v{stroke-dashoffset:0}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0112 5c6.5 0 10 7 10 7a17 17 0 01-3.2 4.1M6.5 6.6A16.6 16.6 0 002 12s3.5 7 10 7a9.6 9.6 0 004.4-1M9.9 9.9a3 3 0 004.2 4.2"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 15.5l3.6-3.6 2.4 2.4L17.5 8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.5" cy="8.5" r="1.6" fill="#B76548"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ======================= AUTH ======================= -->
+<div class="auth" id="auth-view" hidden>
+  <section class="auth-story" aria-labelledby="story-h">
+    <div class="brand rise"><svg class="mark" aria-hidden="true"><use href="#i-mark"/></svg><span>CareerOS <i>AI</i></span></div>
+    <div>
+      <p class="eyebrow rise d1">Evidence-driven career intelligence</p>
+      <h1 class="display rise d2" id="story-h">Your experience tells a story.<br><em>Make the evidence undeniable.</em></h1>
+      <p class="lede rise d3">CareerOS AI connects your professional experience, GitHub projects, and target roles to help you understand where you stand — and what to improve next.</p>
+      <ol class="points rise d3">
+        <li><span>01</span><span>Evidence-backed skill verification</span></li>
+        <li><span>02</span><span>Technical project intelligence</span></li>
+        <li><span>03</span><span>Role-specific readiness analysis</span></li>
+      </ol>
+      <figure class="flow rise d4" aria-label="Diagram of how CareerOS AI links a CV to skills, GitHub evidence, job requirements and a readiness assessment">
+        <svg viewBox="0 0 720 230" role="img" aria-labelledby="flowt">
+          <title id="flowt">Illustrative flow from CV, to claimed skills, to evidence, to role requirements, to readiness</title>
+          <text class="col" x="30" y="14">CV</text><text class="col" x="190" y="14">Claims</text><text class="col" x="350" y="14">Evidence</text><text class="col" x="510" y="14">Requirements</text><text class="col" x="618" y="14">Readiness</text>
+          <path class="ln" d="M34 115 C112 115 112 65 186 65"/><path class="ln" d="M34 115 L186 115"/><path class="ln" d="M34 115 C112 115 112 165 186 165"/>
+          <path class="ln v" pathLength="1" d="M194 65 C270 65 270 55 346 55"/>
+          <path class="ln v" pathLength="1" d="M194 115 C270 115 270 100 346 100"/>
+          <path class="ln v" pathLength="1" d="M194 115 C270 115 270 145 346 145"/>
+          <path class="ln v" pathLength="1" d="M354 55 C430 55 430 65 506 65"/>
+          <path class="ln v" pathLength="1" d="M354 100 C430 100 430 115 506 115"/>
+          <path class="ln v" pathLength="1" d="M354 145 C430 145 430 115 506 115"/>
+          <path class="ln c" d="M194 165 L506 165"/>
+          <path class="ln" d="M514 65 C580 65 580 115 632 115"/><path class="ln" d="M514 115 L632 115"/><path class="ln" d="M514 165 C580 165 580 115 632 115"/>
+          <g fill="#242521"><circle cx="30" cy="115" r="4"/><circle cx="640" cy="115" r="5"/></g>
+          <g fill="#B76548"><circle cx="190" cy="65" r="4"/><circle cx="190" cy="115" r="4"/><circle cx="350" cy="55" r="4"/><circle cx="350" cy="100" r="4"/><circle cx="350" cy="145" r="4"/><circle cx="510" cy="65" r="4"/><circle cx="510" cy="115" r="4"/></g>
+          <g fill="#FCFAF6" stroke="#817D74" stroke-width="1.4"><circle cx="190" cy="165" r="3.6"/><circle cx="510" cy="165" r="3.6"/></g>
+          <text class="nd" x="30" y="136">resume.pdf</text>
+          <text class="nd" x="190" y="50">Python</text><text class="nd" x="190" y="100">Kubernetes</text><text class="nd dim" x="190" y="150">RAG</text>
+          <text class="nd" x="350" y="40">README.md</text><text class="nd" x="350" y="85">Dockerfile</text><text class="nd" x="350" y="130">k8s manifests</text>
+          <text class="nd" x="510" y="50">Python</text><text class="nd" x="510" y="100">Kubernetes</text><text class="nd dim" x="510" y="150">RAG</text>
+          <text class="nd dim" x="352" y="188">no independent evidence</text>
+          <text class="nd" x="618" y="136">insights</text>
+        </svg>
+        <figcaption>Illustrative example, not real data. Terracotta: claim corroborated by independent evidence. Dashed: claimed only.</figcaption>
+      </figure>
+    </div>
+    <footer class="foot"><span>CareerOS AI</span><span>Readiness scores are computed from retrievable evidence.</span></footer>
+  </section>
+
+  <section class="auth-panel" aria-labelledby="auth-title">
+    <form id="auth-form" novalidate>
+      <p class="label rise d2" id="auth-kicker">Welcome back</p>
+      <h2 id="auth-title" class="rise d2" style="margin-top:12px">Sign <em>in.</em></h2>
+      <p class="sub rise d3" id="auth-sub">Continue to your career intelligence workspace.</p>
+      <div class="rise d3">
+        <label class="field"><span class="label">Username</span>
+          <input class="input" id="u" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="err-u">
+          <span class="fielderr" id="err-u"></span></label>
+        <label class="field" id="field-email" hidden><span class="label">Email</span>
+          <input class="input" id="e" name="email" type="email" autocomplete="email" aria-describedby="err-e">
+          <span class="fielderr" id="err-e"></span></label>
+        <label class="field"><span class="label">Password</span>
+          <div class="pw"><input class="input" id="p" name="password" type="password" autocomplete="current-password" aria-describedby="err-p">
+            <button type="button" id="pwtoggle" aria-label="Show password" aria-pressed="false"><svg class="ico"><use href="#i-eye"/></svg></button></div>
+          <span class="fielderr" id="err-p"></span></label>
+        <button class="btn" id="auth-submit" type="submit"><span>Sign in</span><svg class="ico"><use href="#i-arrow"/></svg></button>
+        <p class="msg" id="autherr" role="alert" aria-live="assertive"></p>
+        <p class="switch"><span id="switch-q">New to CareerOS?</span> <button class="link" type="button" id="switch-btn">Create an account</button></p>
+      </div>
+    </form>
+  </section>
+</div>
+
+<!-- ======================= WORKSPACE ======================= -->
+<div class="shell" id="app-view" hidden>
+  <aside class="nav" aria-label="Primary">
+    <div class="brand"><svg class="mark" aria-hidden="true"><use href="#i-mark"/></svg><span>CareerOS <i>AI</i></span></div>
+    <ul>
+      <li><a href="#sec-overview" data-nav="sec-overview"><span class="n">00</span>Overview</a></li>
+      <li><a href="#sec-profile" data-nav="sec-profile"><span class="n">01</span>Profile &amp; CV</a></li>
+      <li><a href="#sec-evidence" data-nav="sec-evidence"><span class="n">02</span>GitHub Evidence</a></li>
+      <li><a href="#sec-role" data-nav="sec-role"><span class="n">03</span>Target Roles</a></li>
+      <li><a href="#sec-report" data-nav="sec-report"><span class="n">04</span>Readiness Analysis</a></li>
+    </ul>
+    <div class="who"><span class="label">Signed in</span><b id="who">&nbsp;</b><button class="link" id="logout" type="button">Sign out</button></div>
+  </aside>
+
+  <div>
+    <div class="topbar">
+      <div class="bar"><div class="brand"><svg class="mark" aria-hidden="true"><use href="#i-mark"/></svg><span>CareerOS <i>AI</i></span></div><button class="link" id="logout2" type="button">Sign out</button></div>
+      <nav aria-label="Sections">
+        <a href="#sec-overview" data-nav="sec-overview">Overview</a><a href="#sec-profile" data-nav="sec-profile">Profile &amp; CV</a><a href="#sec-evidence" data-nav="sec-evidence">GitHub</a><a href="#sec-role" data-nav="sec-role">Roles</a><a href="#sec-report" data-nav="sec-report">Readiness</a>
+      </nav>
+    </div>
+
+    <main id="main">
+      <section class="intro" id="sec-overview" aria-labelledby="intro-h">
+        <p class="label">Career intelligence / Overview</p>
+        <h1 id="intro-h" style="margin-top:20px">Make your next move <em>with clarity.</em></h1>
+        <p class="lede">Your professional evidence, technical capabilities, and target-role requirements — brought together in one workspace.</p>
+        <div class="cta"><button class="btn accent" id="cta" type="button"><span id="cta-t">Continue your assessment</span><svg class="ico"><use href="#i-arrow"/></svg></button><span class="muted" id="cta-note" style="font-size:13px"></span></div>
+        <div class="metrics" id="metrics" style="margin-top:56px" aria-label="Workspace status"></div>
+        <nav class="steps" id="steps" aria-label="Workflow progress"></nav>
+      </section>
+
+      <section class="stage" id="sec-profile" aria-labelledby="h-profile">
+        <header class="stage-head"><span class="label num">01</span><h2 id="h-profile">Your <em>profile</em></h2><p>Upload your CV. Skills are extracted as claims, which the next stages test against evidence.</p></header>
+        <div class="stage-body">
+          <div class="drop" id="drop" role="button" tabindex="0" aria-label="Choose a CV file, or drop it here">
+            <svg class="ico"><use href="#i-upload"/></svg>
+            <div class="big">Drop your CV here, or <em>browse</em></div>
+            <div class="hint">PDF, DOCX or TXT · up to 20 MB</div>
+            <input type="file" id="file" accept=".pdf,.docx,.txt" hidden>
+          </div>
+          <div class="row mt">
+            <label class="label" for="dtype">Type</label>
+            <select class="input" id="dtype" style="width:auto;min-width:200px"><option value="resume">Resume / CV</option><option value="certificate">Certificate</option><option value="project_doc">Project documentation</option></select>
+            <button class="btn sm" id="upload" type="button" disabled>Upload and analyse</button>
+            <span class="picked" id="picked"></span>
+          </div>
+          <p class="msg" id="uploaderr" role="alert"></p>
+          <div class="subhead"><h3 class="label">Documents</h3></div>
+          <div id="docs"></div>
+          <div class="subhead"><h3 class="label">Extracted skills</h3><button class="link" id="verify" type="button">Verify claims against evidence</button></div>
+          <div id="claims"></div>
+        </div>
+      </section>
+
+      <section class="stage" id="sec-evidence" aria-labelledby="h-evidence">
+        <header class="stage-head"><span class="label num">02</span><h2 id="h-evidence">Technical <em>evidence</em></h2><p>Public repositories show what you have actually built: languages, dependencies, tests, containers, CI.</p></header>
+        <div class="stage-body">
+          <label class="label" for="repo">Repository</label>
+          <div class="row" style="margin-top:8px"><input class="input" id="repo" type="text" placeholder="owner/repository" autocomplete="off" spellcheck="false" style="flex:1 1 260px;width:auto"><button class="btn sm" id="connect" type="button">Analyse repository</button></div>
+          <p class="msg" id="repoerr" role="alert"></p>
+          <div class="subhead"><h3 class="label">Analysed repositories</h3></div>
+          <div id="repos"></div>
+        </div>
+      </section>
+
+      <section class="stage" id="sec-role" aria-labelledby="h-role">
+        <header class="stage-head"><span class="label num">03</span><h2 id="h-role">Target <em>role</em></h2><p>Paste a job description. Wording such as “required” or “nice to have” sets how much each skill weighs.</p></header>
+        <div class="stage-body">
+          <label class="label" for="jobtext">Job description</label>
+          <textarea class="input" id="jobtext" style="margin-top:8px" placeholder="Paste the full job description…"></textarea>
+          <div class="row mt" style="justify-content:space-between"><button class="btn sm" id="addjob" type="button" disabled>Analyse role</button><span class="counter" id="jobcount">0 characters</span></div>
+          <p class="msg" id="joberr" role="alert"></p>
+          <div class="subhead"><h3 class="label">Parsed roles</h3></div>
+          <div id="jobs"></div>
+        </div>
+      </section>
+
+      <section class="stage" id="sec-report" aria-labelledby="h-report">
+        <header class="stage-head"><span class="label num">04</span><h2 id="h-report">Readiness <em>insights</em></h2><p>Every conclusion links to the evidence behind it. Nothing is scored without a source.</p></header>
+        <div class="stage-body">
+          <div class="row"><label class="label" for="jobsel">Role</label><select class="input" id="jobsel" style="width:auto;min-width:240px;flex:1 1 240px"></select><button class="btn sm" id="analyze" type="button">Run readiness analysis</button></div>
+          <p class="msg" id="analerr" role="alert"></p>
+          <div id="report" aria-live="polite"></div>
+          <div id="interview"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<script>
+(() => {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const trunc = (s, n) => { s = String(s ?? ""); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+const list = d => (d && d.results) ? d.results : (Array.isArray(d) ? d : []);
+const fmtDate = iso => { try { return new Date(iso).toLocaleDateString(undefined, {day: "numeric", month: "short", year: "numeric"}); } catch (e) { return ""; } };
+
+const DOC_TYPES = {resume: "Resume / CV", certificate: "Certificate", project_doc: "Project documentation", github_repo: "GitHub repository", other: "Document"};
+const IMP = {high: "Essential", medium: "Core", low: "Preferred"};
+const STRENGTH = {
+  unverified: {label: "Not yet verified", dot: ""},
+  low: {label: "Claimed only", dot: "ring"},
+  medium: {label: "1 independent source", dot: "ok"},
+  high: {label: "2+ independent sources", dot: "ok"}
+};
+const S = {token: localStorage.getItem("token"), mode: "login", docs: [], profile: null, repos: [], jobs: [], analyses: [],
+           reportId: null, pendingAnalysis: null, fastUntil: 0, file: null, interviewFor: null};
+let timer = null;
+
+/* ---------- plumbing ---------- */
+function fmtErr(data, status) {
+  if (data && typeof data === "object") {
+    if (data.detail) return String(data.detail);
+    return Object.entries(data).map(([k, v]) => [].concat(v).join(" ")).join(" ");
+  }
+  if (typeof data === "string" && data.trim() && !data.trim().startsWith("<")) return data;
+  return "Something went wrong (" + status + "). Please try again.";
+}
+async function api(path, o = {}) {
+  const headers = Object.assign({}, o.headers || {});
+  if (S.token) headers["Authorization"] = "Token " + S.token;
+  let body = o.body;
+  if (o.json) { headers["Content-Type"] = "application/json"; body = JSON.stringify(o.json); }
+  const res = await fetch("/api" + path, {method: o.method || "GET", headers, body});
+  if (res.status === 401 && !o.noRedirect) { signOut(); throw new Error("Your session has ended. Please sign in again."); }
+  const text = await res.text(); let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+  if (!res.ok) throw new Error(fmtErr(data, res.status));
+  return data;
+}
+function toast(msg, err) {
+  const t = document.createElement("div"); t.className = "toast" + (err ? " err" : ""); t.textContent = msg;
+  $("#toasts").appendChild(t); setTimeout(() => t.remove(), err ? 6000 : 3800);
+}
+const say = (sel, msg, ok) => { const el = $(sel); el.textContent = msg || ""; el.classList.toggle("ok", !!ok); };
+function busy(btn, on, txt) {
+  if (on) { btn.dataset.l = btn.innerHTML; btn.disabled = true; btn.textContent = txt || "Working…"; }
+  else { btn.innerHTML = btn.dataset.l || btn.innerHTML; btn.disabled = false; }
+}
+function setHTML(el, html) { if (el._h !== html) { el._h = html; el.innerHTML = html; } }
+const scrollToId = id => { const el = document.getElementById(id); if (el) el.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"}); };
+
+/* ---------- auth ---------- */
+function clearErrors() {
+  ["u", "e", "p"].forEach(k => { $("#err-" + k).textContent = ""; $("#" + k).removeAttribute("aria-invalid"); });
+  say("#autherr", "");
+}
+function fe(k, m) { $("#err-" + k).textContent = m; $("#" + k).setAttribute("aria-invalid", "true"); }
+function setMode(m) {
+  S.mode = m; const reg = m === "register";
+  $("#field-email").hidden = !reg;
+  $("#auth-kicker").textContent = reg ? "Get started" : "Welcome back";
+  $("#auth-title").innerHTML = reg ? "Create your <em>account.</em>" : "Sign <em>in.</em>";
+  $("#auth-sub").textContent = reg ? "Start building a profile that stands on proof." : "Continue to your career intelligence workspace.";
+  $("#auth-submit span").textContent = reg ? "Create account" : "Sign in";
+  $("#switch-q").textContent = reg ? "Already have an account?" : "New to CareerOS?";
+  $("#switch-btn").textContent = reg ? "Sign in" : "Create an account";
+  $("#p").autocomplete = reg ? "new-password" : "current-password";
+  clearErrors();
+}
+$("#switch-btn").onclick = () => setMode(S.mode === "login" ? "register" : "login");
+$("#pwtoggle").onclick = () => {
+  const p = $("#p"), show = p.type === "password"; p.type = show ? "text" : "password";
+  $("#pwtoggle").setAttribute("aria-pressed", show); $("#pwtoggle").setAttribute("aria-label", show ? "Hide password" : "Show password");
+  $("#pwtoggle use").setAttribute("href", show ? "#i-eyeoff" : "#i-eye");
+};
+$("#auth-form").addEventListener("submit", async e => {
+  e.preventDefault(); clearErrors();
+  const u = $("#u").value.trim(), p = $("#p").value, em = $("#e").value.trim(), reg = S.mode === "register";
+  let ok = true;
+  if (!u) { fe("u", "Enter your username."); ok = false; }
+  if (reg && !/^\S+@\S+\.\S+$/.test(em)) { fe("e", "Enter a valid email address."); ok = false; }
+  if (!p) { fe("p", "Enter your password."); ok = false; } else if (reg && p.length < 8) { fe("p", "Use at least 8 characters."); ok = false; }
+  if (!ok) return;
+  const btn = $("#auth-submit"); busy(btn, true, reg ? "Creating account…" : "Signing in…");
+  try {
+    const body = {username: u, password: p}; if (reg) body.email = em;
+    const d = await api("/auth/" + S.mode + "/", {method: "POST", json: body, noRedirect: true});
+    S.token = d.token; localStorage.setItem("token", S.token); $("#who").textContent = d.username; $("#p").value = "";
+    enterApp();
+  } catch (err) { say("#autherr", err.message); }
+  finally { busy(btn, false); }
+});
+function signOut() {
+  S.token = null; localStorage.removeItem("token"); clearTimeout(timer);
+  Object.assign(S, {docs: [], profile: null, repos: [], jobs: [], analyses: [], reportId: null, pendingAnalysis: null, interviewFor: null});
+  ["#docs", "#claims", "#repos", "#jobs", "#report", "#interview", "#metrics", "#steps"].forEach(s => { const el = $(s); el._h = null; el.innerHTML = ""; });
+  showView();
+}
+const doLogout = async () => { try { await api("/auth/logout/", {method: "POST", noRedirect: true}); } catch (e) {} signOut(); };
+$("#logout").onclick = doLogout; $("#logout2").onclick = doLogout;
+function showView() { $("#auth-view").hidden = !!S.token; $("#app-view").hidden = !S.token; if (!S.token) setMode("login"); window.scrollTo(0, 0); }
+function enterApp() {
+  showView(); kick();
+  api("/auth/me/").then(m => { $("#who").textContent = m.username; }).catch(() => {});
+}
+
+/* ---------- polling ---------- */
+function isPending() {
+  return S.docs.some(d => !["completed", "failed", "needs_review"].includes(d.status)) ||
+         S.jobs.some(j => ["queued", "parsing"].includes(j.status)) || !!S.pendingAnalysis;
+}
+function schedule() {
+  clearTimeout(timer); if (!S.token) return;
+  const fast = Date.now() < S.fastUntil || isPending();
+  timer = setTimeout(async () => { await refresh(); schedule(); }, fast ? 3000 : 12000);
+}
+function kick() { S.fastUntil = Date.now() + 90000; refresh().then(schedule); }
+async function refresh() {
+  if (!S.token) return;
+  try {
+    const [docs, profile, repos, jobs, analyses] = await Promise.all([
+      api("/documents/list/"), api("/profile/me/"), api("/github/repositories/"), api("/jobs/list/"), api("/analysis/list/")]);
+    S.docs = list(docs); S.profile = profile; S.repos = list(repos); S.jobs = list(jobs); S.analyses = list(analyses);
+    if (S.pendingAnalysis) {
+      const a = S.analyses.find(x => x.id === S.pendingAnalysis);
+      if (a && (a.status === "completed" || a.status === "failed")) { S.reportId = a.id; S.pendingAnalysis = null; if (a.status === "failed") toast("Analysis failed: " + (a.error_message || "unknown error"), true); else toast("Readiness analysis complete."); }
+    }
+    renderAll();
+  } catch (e) { /* individual actions surface their own errors */ }
+}
+
+/* ---------- derived state ---------- */
+const hasCV = () => S.docs.some(d => d.document_type === "resume" && d.status === "completed");
+const okRepos = () => S.repos.filter(r => !(r.engineering_signals || {}).error);
+const hasRole = () => S.jobs.some(j => j.status === "completed");
+function currentReport() {
+  if (S.pendingAnalysis) return S.analyses.find(a => a.id === S.pendingAnalysis) || null;
+  if (S.reportId) { const a = S.analyses.find(a => a.id === S.reportId); if (a) return a; }
+  return S.analyses.find(a => a.status === "completed") || S.analyses[0] || null;
+}
+const hasReport = () => S.analyses.some(a => a.status === "completed");
+function docState(st) {
+  if (st === "completed") return {label: "Processed", cls: "ok"};
+  if (st === "failed") return {label: "Failed", cls: "bad"};
+  if (st === "needs_review") return {label: "Needs review", cls: "ring"};
+  return {label: ({queued: "Queued", parsing: "Reading document", extracting: "Extracting skills", embedding: "Indexing"})[st] || st, cls: "live"};
+}
+const fileName = d => d.file ? decodeURIComponent(String(d.file).split("/").pop().split("?")[0]) : (d.source_url || "");
+
+/* ---------- renderers ---------- */
+function renderAll() { renderMetrics(); renderSteps(); renderDocs(); renderClaims(); renderRepos(); renderJobs(); renderReport(); }
+
+function nextAction() {
+  if (S.pendingAnalysis) return {t: "Assessment in progress", to: "sec-report"};
+  if (!hasCV()) return {t: "Upload your CV", to: "sec-profile", note: "Start here. Everything else builds on your CV."};
+  if (!okRepos().length) return {t: "Add technical evidence", to: "sec-evidence", note: "Recommended. Without it, skills can be claimed but not verified."};
+  if (!hasRole()) return {t: "Add a target role", to: "sec-role", note: "Paste the job you are aiming for."};
+  if (!hasReport()) return {t: "Start readiness analysis", act: "analyze"};
+  return {t: "View readiness report", to: "sec-report", note: "Re-run after adding evidence to track progress."};
+}
+function renderMetrics() {
+  const claims = (S.profile && S.profile.skill_claims) || [];
+  const resume = S.docs.find(d => d.document_type === "resume") || S.docs[0];
+  let m1;
+  if (!resume) m1 = ["Profile & CV", '<div class="v empty">—</div>', "No CV uploaded yet."];
+  else m1 = ["Profile & CV", `<div class="v">${esc(docState(resume.status).label)}</div>`,
+             `${esc((S.profile && S.profile.full_name) || "Name not extracted")} · ${S.docs.length} document${S.docs.length === 1 ? "" : "s"}`];
+  const rp = okRepos(), failed = S.repos.length - rp.length;
+  const langs = [...new Set(rp.map(r => r.primary_language).filter(Boolean))].slice(0, 3).join(", ");
+  const m2 = ["Repositories analysed", `<div class="v ${rp.length ? "" : "empty"}">${rp.length || "—"}</div>`,
+              rp.length ? esc(langs || "Analysis complete") + (failed ? ` · ${failed} could not be analysed` : "") : (failed ? `${failed} could not be analysed.` : "Add a public repository.")];
+  const strong = claims.filter(c => ["medium", "high"].includes(c.evidence_strength)).length;
+  const ran = claims.some(c => c.evidence_strength !== "unverified");
+  const m3 = ["Skill claims verified", claims.length ? `<div class="v">${strong}<small> / ${claims.length}</small></div>` : '<div class="v empty">—</div>',
+              !claims.length ? "No claims extracted yet." : !ran ? "Verification has not been run." : "corroborated by independent sources."];
+  const r = currentReport(); let m4;
+  if (r && r.status === "completed" && r.readiness_score != null) m4 = ["Readiness assessment", `<div class="v">${esc(r.readiness_score)}<small>%</small></div>`, esc(r.job_title)];
+  else if (r && (r.status === "queued" || r.status === "running")) m4 = ["Readiness assessment", '<div class="v"><span class="dot live"></span>Running</div>', "Evaluating evidence…"];
+  else m4 = ["Readiness assessment", '<div class="v empty">—</div>', "Not assessed yet."];
+  setHTML($("#metrics"), [m1, m2, m3, m4].map(x => `<div class="metric"><span class="label">${x[0]}</span>${x[1]}<div class="s">${x[2]}</div></div>`).join(""));
+  const na = nextAction(); $("#cta-t").textContent = na.t; $("#cta-note").textContent = na.note || ""; $("#cta").dataset.to = na.to || ""; $("#cta").dataset.act = na.act || "cta";
+}
+function renderSteps() {
+  const done = [hasCV(), okRepos().length > 0, hasRole(), hasReport()];
+  const cur = done.indexOf(false);
+  const defs = [["sec-profile", "Your profile"], ["sec-evidence", "Technical evidence"], ["sec-role", "Target role"], ["sec-report", "Readiness insights"]];
+  setHTML($("#steps"), defs.map((d, i) => {
+    const st = done[i] ? "done" : (i === cur ? "current" : "");
+    return `<a class="step ${st}" href="#${d[0]}" ${i === cur ? 'aria-current="step"' : ""}><span class="label">0${i + 1}</span><div class="t">${d[1]}</div><div class="st">${done[i] ? "Complete" : i === cur ? "Next step" : "Outstanding"}</div></a>`;
+  }).join(""));
+}
+function renderDocs() {
+  setHTML($("#docs"), S.docs.length ? `<ul class="rows">${S.docs.map(d => {
+    const st = docState(d.status);
+    return `<li><span class="name">${esc(DOC_TYPES[d.document_type] || d.document_type)}<br><span class="meta">${esc(trunc(fileName(d), 38))}</span></span><span class="meta"><span class="dot ${st.cls}"></span>${esc(st.label)}</span><span class="txt">${esc(d.error_message || fmtDate(d.uploaded_at))}</span></li>`;
+  }).join("")}</ul>` : '<p class="empty-note">No documents yet. Upload your CV to begin.</p>');
+}
+function renderClaims() {
+  const claims = ((S.profile && S.profile.skill_claims) || []).slice();
+  const order = {high: 0, medium: 1, low: 2, unverified: 3}; claims.sort((a, b) => order[a.evidence_strength] - order[b.evidence_strength]);
+  const head = S.profile && (S.profile.full_name || S.profile.professional_title)
+    ? `<p style="margin-bottom:12px"><span class="serif" style="font-size:24px">${esc(S.profile.full_name)}</span> <span class="muted">${esc(S.profile.professional_title)}</span></p>` : "";
+  setHTML($("#claims"), head + (claims.length ? `<ul class="rows">${claims.map(c => {
+    const s = STRENGTH[c.evidence_strength] || STRENGTH.unverified;
+    return `<li><span class="name">${esc(c.skill.name)}</span><span class="meta"><span class="dot ${s.dot}"></span>${s.label}</span><span class="txt" title="${esc(c.raw_text)}">${esc(c.raw_text)}</span></li>`;
+  }).join("")}</ul>` : '<p class="empty-note">No skills extracted yet. They appear here once your CV has been processed.</p>'));
+}
+function renderRepos() {
+  setHTML($("#repos"), S.repos.length ? S.repos.map(r => {
+    const s = r.engineering_signals || {};
+    if (s.error) return `<div class="repo"><div class="top"><span class="nm">${esc(r.full_name)}</span><span class="meta mono muted"><span class="dot bad"></span>Could not be analysed</span></div><p class="deps">${esc(s.error)}</p></div>`;
+    const entries = Object.entries(r.languages || {}).sort((a, b) => b[1] - a[1]); const tot = entries.reduce((n, e) => n + e[1], 0) || 1;
+    const bar = entries.length ? `<div class="langbar" aria-hidden="true">${entries.slice(0, 6).map(e => `<i style="width:${(e[1] / tot * 100).toFixed(1)}%"></i>`).join("")}</div>` +
+      `<div class="deps">${entries.slice(0, 4).map(e => `${esc(e[0])} ${(e[1] / tot * 100).toFixed(0)}%`).join(" · ")}</div>` : "";
+    const sig = [["has_tests", "tests"], ["has_dockerfile", "Dockerfile"], ["has_ci", "CI workflows"], ["has_k8s_manifests", "Kubernetes manifests"]].map(k => `<span class="${s[k[0]] ? "on" : "off"}">${k[1]}</span>`).join("");
+    const deps = (r.dependency_names || []).slice(0, 10);
+    return `<div class="repo"><div class="top"><a class="nm" href="${esc(r.url)}" target="_blank" rel="noopener" style="text-decoration:none">${esc(r.full_name)}</a><span class="meta mono muted">${esc(r.primary_language || "")} · ${(r.dependency_names || []).length} dependencies</span></div>${bar}<div class="sig">${sig}</div>${deps.length ? `<p class="deps">${deps.map(esc).join(" · ")}${(r.dependency_names || []).length > 10 ? " …" : ""}</p>` : ""}</div>`;
+  }).join("") : '<p class="empty-note">No repositories analysed yet. Add a public repository to give your claims something to stand on.</p>');
+}
+function renderJobs() {
+  setHTML($("#jobs"), S.jobs.length ? S.jobs.map(j => {
+    const groups = ["high", "medium", "low"].map(k => {
+      const rs = (j.requirements || []).filter(r => r.importance === k);
+      return rs.length ? `<div class="req"><span class="k ${k === "high" ? "ess" : ""}">${IMP[k]}</span><div class="vals">${rs.map(r => `<span>${esc(r.skill.name)}</span>`).join("")}</div></div>` : "";
+    }).join("");
+    const st = j.status === "completed" ? "" : j.status === "failed" ? `<span class="dot bad"></span>Failed` : `<span class="dot live"></span>${esc(j.status)}`;
+    return `<div class="job"><div class="top"><span class="ttl">${esc(j.title || "Role #" + j.id)}</span><span class="meta mono muted">${esc(j.seniority !== "unknown" ? j.seniority : "")} ${st}</span></div>${groups || (j.status === "completed" ? '<p class="muted" style="margin-top:8px">No known skills were detected in this description.</p>' : "")}</div>`;
+  }).join("") : '<p class="empty-note">No roles yet. Paste a job description above.</p>');
+  const sel = $("#jobsel"), prev = sel.value;
+  const opts = S.jobs.filter(j => j.status === "completed").map(j => `<option value="${j.id}">${esc(j.title || "Role #" + j.id)} · #${j.id}</option>`).join("") || '<option value="">No parsed roles yet</option>';
+  if (sel._o !== opts) { sel._o = opts; sel.innerHTML = opts; if (prev) sel.value = prev; }
+}
+
+/* evidence graph: sources -> requirements, from real breakdown data */
+const srcLabel = e => e.document_type === "resume" ? "CV" : (e.source && e.source !== e.document_type ? e.source : (DOC_TYPES[e.document_type] || e.document_type));
+function graphSVG(bd) {
+  const srcs = [], idx = new Map(), edges = [];
+  const add = k => { if (!idx.has(k)) { idx.set(k, srcs.length); srcs.push(k); } return idx.get(k); };
+  if (bd.some(b => b.resume_mentions > 0)) add("CV");
+  bd.forEach((b, ri) => {
+    if (b.resume_mentions > 0) edges.push({s: idx.get("CV"), r: ri, k: b.level === "claimed_only" ? "c" : "s"});
+    const seen = new Set();
+    (b.evidence || []).forEach(e => { if (e.document_type === "resume") return; const l = srcLabel(e); if (seen.has(l)) return; seen.add(l); edges.push({s: add(l), r: ri, k: "v"}); });
+  });
+  const rowH = 38, top = 36, n = Math.max(srcs.length, bd.length, 1), H = top + n * rowH + 8;
+  const yAt = (i, count) => top + ((n - count) * rowH) / 2 + i * rowH + rowH / 2;
+  const sx = 214, rx = 470;
+  let svg = `<svg viewBox="0 0 700 ${H}" role="img" aria-label="Evidence map linking ${srcs.length} source${srcs.length === 1 ? "" : "s"} to ${bd.length} requirements"><text class="hd" x="${sx - 12}" y="14" text-anchor="end">Sources</text><text class="hd" x="${rx + 12}" y="14">Requirements</text>`;
+  edges.forEach(e => { const y1 = yAt(e.s, srcs.length), y2 = yAt(e.r, bd.length); svg += `<path class="ln ${e.k === "v" ? "v" : e.k === "c" ? "c" : ""}" d="M${sx} ${y1} C${sx + 130} ${y1} ${rx - 130} ${y2} ${rx} ${y2}"/>`; });
+  srcs.forEach((s, i) => { const y = yAt(i, srcs.length); svg += `<circle cx="${sx}" cy="${y}" r="4.5" fill="${s === "CV" ? "#242521" : "#B76548"}"/><text x="${sx - 14}" y="${y + 4}" text-anchor="end">${esc(trunc(s, 30))}</text>`; });
+  bd.forEach((b, i) => {
+    const y = yAt(i, bd.length), v = b.level === "verified", c = b.level === "claimed_only";
+    svg += `<circle cx="${rx}" cy="${y}" r="4.5" fill="${v ? "#B76548" : "#FCFAF6"}" stroke="${v ? "#B76548" : c ? "#85866B" : "#817D74"}" stroke-width="1.5"/><text x="${rx + 14}" y="${y + 4}">${esc(trunc(b.skill, 20))}${b.level === "missing" ? '<tspan class="dim"> · no evidence</tspan>' : c ? '<tspan class="dim"> · claimed</tspan>' : ""}</text>`;
+  });
+  return svg + "</svg>";
+}
+function sparkline(pts) {
+  if (pts.length < 2) return "";
+  const w = 150, h = 34, xs = i => 3 + i * (w - 6) / (pts.length - 1), ys = v => h - 4 - (v / 100) * (h - 8);
+  const d = pts.map((p, i) => (i ? "L" : "M") + xs(i).toFixed(1) + " " + ys(p).toFixed(1)).join(" ");
+  return `<div class="tally" style="margin-top:var(--s5)"><span class="mono" style="font-size:11px;letter-spacing:.1em;text-transform:uppercase">Readiness over time</span><svg class="spark" width="${w}" height="${h}" role="img" aria-label="Readiness history: ${pts.map(p => p + "%").join(", ")}"><path d="${d}" fill="none" stroke="#242521" stroke-width="1.3"/><circle cx="${xs(pts.length - 1)}" cy="${ys(pts[pts.length - 1])}" r="3" fill="#B76548"/></svg><span class="mono" style="font-size:12px">${pts.map(p => p + "%").join(" → ")}</span></div>`;
+}
+function statusOf(b) {
+  if (b.level === "verified") return {cls: "ok", label: `Verified · ${b.independent_sources} source${b.independent_sources === 1 ? "" : "s"}`};
+  if (b.level === "claimed_only") return {cls: "ring", label: "Claimed only"};
+  return {cls: "bad", label: "No evidence"};
+}
+function reportHTML(a) {
+  const bd = a.breakdown || [], rm = a.roadmap || {}, score = a.readiness_score;
+  const cnt = k => bd.filter(b => b.level === k).length;
+  const hist = S.analyses.filter(x => x.status === "completed" && x.job === a.job && x.readiness_score != null).sort((x, y) => new Date(x.created_at) - new Date(y.created_at)).map(x => x.readiness_score);
+  let h = `<div class="report-top"><div><div class="label" style="margin-bottom:var(--s3)">Readiness / ${esc(a.job_title)}</div><div class="score-num">${esc(score)}<sup>%</sup></div></div>
+    <div><p class="muted" style="max-width:30em">Computed from retrievable evidence, not an opinion. Each requirement is weighted by its importance and scored by how many independent sources support it.</p>
+    <div class="tally"><span><b>${cnt("verified")}</b>verified</span><span><b>${cnt("claimed_only")}</b>claimed only</span><span><b>${cnt("missing")}</b>no evidence</span></div></div></div>
+    <div class="scale" role="img" aria-label="Readiness ${score} out of 100, target 90"><span class="fill" style="width:${score}%"></span><span class="pt" style="left:${score}%"></span><span class="tick" style="left:90%"><span>90 target</span></span><span class="zero">0</span><span class="hund">100</span></div>`;
+  h += `<div class="compare"><div><h3 class="label">Demonstrated</h3><ul>${(a.strengths || []).length ? a.strengths.map(s => `<li><b>${esc(s.skill)}</b><span>${s.independent_sources} independent source${s.independent_sources === 1 ? "" : "s"}</span></li>`).join("") : '<li><span>Nothing verified yet</span></li>'}</ul></div>
+    <div><h3 class="label">Outstanding</h3><ul>${(a.gaps || []).length ? a.gaps.map(g => `<li><b>${esc(g.skill)}</b><span>+${g.points_available} pts available</span></li>`).join("") : '<li><span>No major gaps</span></li>'}</ul></div></div>`;
+  if (bd.length) h += `<h3 class="label">Evidence map</h3><div class="graph">${graphSVG(bd)}<div class="legend"><span><i></i>Corroborated by independent evidence</span><span><i class="c"></i>Claimed in CV only</span><span>Hollow: no evidence found</span></div></div>`;
+  h += `<h3 class="label" style="margin-bottom:var(--s2)">Evidence by requirement</h3><div>${bd.map(b => {
+    const st = statusOf(b), ev = b.evidence || [];
+    return `<details class="item"><summary><span class="nm">${esc(b.skill)}</span><span class="imp ${b.importance === "high" ? "high" : ""}">${IMP[b.importance] || ""}</span><span class="stt"><span class="dot ${st.cls}"></span>${esc(st.label)}</span><svg class="chev"><use href="#i-chev"/></svg></summary>
+      <div class="detail"><p>${esc(b.reason)}</p>${ev.length ? ev.map(e => `<div class="quote"><span class="src">${esc(srcLabel(e))} · ${esc(e.section)}</span>${esc(e.text)}</div>`).join("") : '<p style="margin-top:8px">No supporting passages were retrieved for this requirement.</p>'}${b.points_available > 0 ? `<p class="mono" style="font-size:12px;margin-top:8px;color:var(--ink)">Potential gain: +${b.points_available} points</p>` : ""}</div></details>`;
+  }).join("")}</div>`;
+  const path = a.path_to_target || [];
+  h += `<h3 class="label" style="margin:var(--s7) 0 var(--s2)">${score >= 90 ? "At or above target" : "Closing the gap to 90"}</h3>`;
+  h += score >= 90 ? '<p class="empty-note">You meet the 90% target for this role. Keep your strongest evidence documented and current.</p>'
+    : `<p class="muted" style="margin-bottom:var(--s3)">You need <b>+${(90 - score).toFixed(1)}</b> points. The fastest path:</p><ol class="gapl">${path.map((p, i) => `<li><span class="i">0${i + 1}</span><div><b>${esc(p.skill)}</b><p>${esc(p.reason)}</p></div><span class="pts">+${p.points_available}</span></li>`).join("")}</ol>`;
+  if (rm.summary) {
+    h += `<h3 class="label" style="margin:var(--s7) 0 var(--s3)">Roadmap <span style="text-transform:none;letter-spacing:0">· ${rm.method === "llm" ? "drafted with an LLM" : "rule-based draft"}</span></h3><p>${esc(rm.summary)}</p>`;
+    if ((rm.weeks || []).length) h += `<ol class="gapl" style="margin-top:var(--s3)">${rm.weeks.map(w => `<li><span class="i">W${esc(w.week)}</span><div><b>${esc(w.focus)}</b><p>Deliverable: ${esc(w.deliverable)}</p></div><span></span></li>`).join("")}</ol>`;
+    if (rm.project_recommendation) h += `<blockquote class="pull" style="margin-left:0">${esc(rm.project_recommendation)}<small>Suggested project</small></blockquote>`;
+  }
+  h += sparkline(hist);
+  h += `<div class="row mt"><button class="btn" data-act="interview" data-id="${a.id}">Rehearse with a personalised interview</button><button class="link" data-act="analyze">Run the analysis again</button></div>`;
+  const tr = a.agent_trace || [];
+  if (tr.length) h += `<details class="trace"><summary>Analysis trace · ${tr.length} agent steps</summary><ol>${tr.map(t => `<li><span>${esc(t.node)}</span><em>${esc(new Date(t.at).toLocaleTimeString())}</em></li>`).join("")}</ol></details>`;
+  return h;
+}
+function renderReport() {
+  const a = currentReport(); let h;
+  if (!a) h = '<p class="empty-note">No assessment yet. Add a CV and a target role, then run the readiness analysis.</p>';
+  else if (a.status === "failed") h = `<p class="empty-note"><span class="dot bad"></span>The analysis failed: ${esc(a.error_message || "unknown error")}</p>`;
+  else if (a.status !== "completed") h = '<p class="empty-note"><span class="dot live"></span>Assessing evidence for each requirement…</p>';
+  else h = reportHTML(a);
+  setHTML($("#report"), h);
+}
+
+/* ---------- interview ---------- */
+const SCORE_LABELS = {technical_accuracy: "Technical accuracy", depth: "Depth", communication: "Communication", architecture_thinking: "Architecture thinking"};
+async function startInterview(id, btn) {
+  busy(btn, true, "Preparing…");
+  try {
+    const iv = await api("/interviews/", {method: "POST", json: {analysis_id: id}});
+    $("#interview").innerHTML = `<div class="subhead" style="margin-top:var(--s8)"><h3 class="label">Mock interview</h3><span class="counter">${iv.questions.length} questions · personalised to your projects and gaps</span></div>` +
+      iv.questions.map(q => `<div class="q"><span class="label">Question ${q.order + 1}${q.focus_skill ? " · " + esc(q.focus_skill) : ""}</span><p class="qt">${esc(q.question)}</p><textarea class="input ans" id="ans${q.id}" aria-label="Your answer to question ${q.order + 1}" placeholder="Write your answer…"></textarea><div class="row mt"><button class="btn sm" data-act="answer" data-q="${q.id}" data-i="${iv.id}">Submit answer</button></div><div id="res${q.id}"></div></div>`).join("");
+    scrollToId("interview");
+  } catch (e) { toast(e.message, true); } finally { busy(btn, false); }
+}
+async function submitAnswer(btn) {
+  const q = btn.dataset.q, ta = $("#ans" + q);
+  if (!ta.value.trim()) { toast("Write an answer first.", true); return; }
+  busy(btn, true, "Evaluating…");
+  try {
+    const r = await api(`/interviews/${btn.dataset.i}/questions/${q}/answer/`, {method: "POST", json: {answer: ta.value}});
+    const s = r.evaluation.scores;
+    $("#res" + q).innerHTML = `<div style="margin-top:var(--s4)">${Object.keys(s).map(k => `<div class="score-row"><span>${esc(SCORE_LABELS[k] || k)}</span><span class="b"><i style="width:${Math.max(0, Math.min(100, s[k]))}%"></i></span><b>${esc(s[k])}</b></div>`).join("")}</div><p class="fb">${esc(r.evaluation.feedback)} <span class="mono">(${r.evaluation.method === "llm" ? "LLM evaluation" : "heuristic"})</span></p>`;
+  } catch (e) { toast(e.message, true); } finally { busy(btn, false); }
+}
+
+/* ---------- actions ---------- */
+async function runAnalysis() {
+  const id = $("#jobsel").value;
+  if (!id) { say("#analerr", "Add and analyse a target role first."); scrollToId("sec-role"); return; }
+  say("#analerr", ""); const btn = $("#analyze"); busy(btn, true, "Starting…");
+  try {
+    const a = await api("/analysis/", {method: "POST", json: {job_id: +id}});
+    S.pendingAnalysis = a.id; S.analyses = [a, ...S.analyses.filter(x => x.id !== a.id)]; renderAll(); kick(); scrollToId("sec-report");
+  } catch (e) { say("#analerr", e.message); } finally { busy(btn, false); }
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-act]"); if (!t) return;
+  const act = t.dataset.act;
+  if (act === "cta") { if (t.dataset.to) scrollToId(t.dataset.to); }
+  else if (act === "analyze") runAnalysis();
+  else if (act === "interview") startInterview(+t.dataset.id, t);
+  else if (act === "answer") submitAnswer(t);
+});
+$("#cta").addEventListener("click", () => { if ($("#cta").dataset.act === "analyze") runAnalysis(); });
+
+/* upload */
+const MAX_MB = 20, EXT = [".pdf", ".docx", ".txt"];
+function setFile(f) {
+  say("#uploaderr", "");
+  if (!f) { S.file = null; $("#picked").textContent = ""; $("#upload").disabled = true; return; }
+  if (!EXT.some(x => f.name.toLowerCase().endsWith(x))) { say("#uploaderr", "Unsupported file type. Use PDF, DOCX or TXT."); return; }
+  if (f.size > MAX_MB * 1024 * 1024) { say("#uploaderr", "That file is larger than " + MAX_MB + " MB."); return; }
+  S.file = f; $("#picked").textContent = f.name; $("#upload").disabled = false;
+}
+const drop = $("#drop");
+drop.addEventListener("click", () => $("#file").click());
+drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#file").click(); } });
+$("#file").addEventListener("change", e => setFile(e.target.files[0]));
+["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => setFile(e.dataTransfer.files[0]));
+$("#upload").onclick = async () => {
+  if (!S.file) return; const btn = $("#upload"); busy(btn, true, "Uploading…");
+  try {
+    const fd = new FormData(); fd.append("file", S.file); fd.append("document_type", $("#dtype").value);
+    await api("/documents/", {method: "POST", body: fd}); toast("Uploaded. Processing has started."); setFile(null); $("#file").value = ""; kick();
+  } catch (e) { say("#uploaderr", e.message); } finally { busy(btn, false); btn.disabled = !S.file; }
+};
+$("#verify").onclick = async () => {
+  const btn = $("#verify"); busy(btn, true, "Verifying…");
+  try { const s = await api("/evidence/verify/", {method: "POST"}); toast(s.total ? `Checked ${s.total} claims: ${s.high} strong, ${s.medium} moderate, ${s.low} claimed only.` : "No claims to verify yet."); refresh(); }
+  catch (e) { say("#uploaderr", e.message); } finally { busy(btn, false); }
+};
+$("#connect").onclick = async () => {
+  say("#repoerr", ""); const v = $("#repo").value.trim();
+  if (!/^[\w.-]+\/[\w.-]+$/.test(v)) { say("#repoerr", "Use the format owner/repository, for example octocat/Hello-World."); return; }
+  const btn = $("#connect"); busy(btn, true, "Queuing…");
+  try { await api("/github/connect/", {method: "POST", json: {full_name: v}}); toast("Repository queued for analysis."); $("#repo").value = ""; kick(); }
+  catch (e) { say("#repoerr", e.message); } finally { busy(btn, false); }
+};
+const syncJob = () => { const n = $("#jobtext").value.length; $("#jobcount").textContent = n.toLocaleString() + " characters"; $("#addjob").disabled = !$("#jobtext").value.trim(); };
+$("#jobtext").addEventListener("input", syncJob);
+$("#addjob").onclick = async () => {
+  say("#joberr", ""); const btn = $("#addjob"); busy(btn, true, "Analysing…");
+  try { await api("/jobs/", {method: "POST", json: {raw_text: $("#jobtext").value}}); toast("Role submitted for analysis."); $("#jobtext").value = ""; kick(); }
+  catch (e) { say("#joberr", e.message); } finally { busy(btn, false); syncJob(); }
+};
+$("#analyze").onclick = runAnalysis;
+
+/* nav highlighting */
+const secIds = ["sec-overview", "sec-profile", "sec-evidence", "sec-role", "sec-report"];
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) $$("[data-nav]").forEach(a => a.setAttribute("aria-current", String(a.dataset.nav === en.target.id))); });
+}, {rootMargin: "-35% 0px -55% 0px"});
+secIds.forEach(id => { const el = document.getElementById(id); if (el) io.observe(el); });
+
+/* boot */
+syncJob(); setFile(null);
+if (S.token) enterApp(); else showView();
+})();
+</script>
+</body>
+</html>{% endverbatim %}
