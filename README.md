@@ -1,3 +1,5 @@
+<img width="2400" height="760" alt="banner" src="https://github.com/user-attachments/assets/c62f4875-5fb7-42bc-91cf-25f7ead50a74" />
+
 # CareerOS AI
 
 **Evidence-driven career readiness: every claim on a CV is checked against independent sources (GitHub, certificates, project docs) before it counts toward a job-match score.**
