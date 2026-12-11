@@ -20,6 +20,8 @@ Most CV matchers compute a similarity score and stop. They cannot tell a candida
 4. **Verify**: the Evidence Engine grades each skill: `verified` (independent sources), `claimed_only` (CV only), `missing`.
 5. **Score**: `readiness = 100 * sum(weight * score) / sum(weight)`. The score comes from deterministic code, never from an LLM.
 6. **Explain and act**: "Why not 90%?" gap analysis, an evidence-producing roadmap, a personalised mock interview, and readiness history across runs.
+   
+<img width="2360" height="2368" alt="sample_output" src="https://github.com/user-attachments/assets/0adec835-a50a-40aa-91bc-3e2128b0d80a" />
 
 ## Architecture
 
